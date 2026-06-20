@@ -1,28 +1,29 @@
-import { useState } from 'react';
-import { FishingRecord, WEATHER_OPTIONS, BAIT_OPTIONS } from './types';
+import { useState, useEffect } from 'react';
+import { FishingRecord, FishingPlan, WEATHER_OPTIONS, BAIT_OPTIONS } from './types';
 import { generateId } from './storage';
 
 interface Props {
   onAdd: (record: FishingRecord) => void;
   onClose: () => void;
   existingLocations: string[];
+  initialFromPlan?: FishingPlan;
 }
 
-export default function AddRecordModal({ onAdd, onClose, existingLocations }: Props) {
+export default function AddRecordModal({ onAdd, onClose, existingLocations, initialFromPlan }: Props) {
   const today = new Date();
   const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   const timeStr = `${String(today.getHours()).padStart(2, '0')}:${String(today.getMinutes()).padStart(2, '0')}`;
 
-  const [date, setDate] = useState(todayStr);
-  const [time, setTime] = useState(timeStr);
-  const [location, setLocation] = useState('');
+  const [date, setDate] = useState(initialFromPlan?.targetDate || todayStr);
+  const [time, setTime] = useState(initialFromPlan?.targetTime || timeStr);
+  const [location, setLocation] = useState(initialFromPlan?.targetLocation || '');
   const [customLocation, setCustomLocation] = useState('');
   const [weather, setWeather] = useState('晴天');
-  const [fishSpecies, setFishSpecies] = useState('鲫鱼');
+  const [fishSpecies, setFishSpecies] = useState(initialFromPlan?.targetSpecies || '鲫鱼');
   const [customFish, setCustomFish] = useState('');
   const [weight, setWeight] = useState('');
   const [bait, setBait] = useState('蚯蚓');
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState(initialFromPlan?.notes || '');
 
   const allLocations = [...new Set([...existingLocations, customLocation].filter(Boolean))];
 
@@ -50,9 +51,14 @@ export default function AddRecordModal({ onAdd, onClose, existingLocations }: Pr
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-sheet" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>新增钓鱼记录</h2>
+          <h2>{initialFromPlan ? '转为正式记录' : '新增钓鱼记录'}</h2>
           <button className="modal-close" onClick={onClose}>×</button>
         </div>
+        {initialFromPlan && (
+          <div className="convert-hint">
+            📋 基于计划预填，可根据实际收获修改
+          </div>
+        )}
         <div className="modal-body">
           {/* Date & Time */}
           <div className="form-row">

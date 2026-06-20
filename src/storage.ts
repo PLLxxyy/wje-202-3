@@ -1,7 +1,8 @@
-import { FishingRecord, SpotInfo } from './types';
+import { FishingRecord, SpotInfo, FishingPlan } from './types';
 
 const RECORDS_KEY = 'fishing-log-records';
 const SPOTS_KEY = 'fishing-log-spots';
+const PLANS_KEY = 'fishing-log-plans';
 
 export function loadRecords(): FishingRecord[] {
   try {
@@ -57,4 +58,41 @@ export function getFishEmoji(species: string): string {
     '翘嘴': '🐟', '鳊鱼': '🐟', '黄颡鱼': '🐟', '罗非鱼': '🐟',
   };
   return emojis[species] || '🐟';
+}
+
+// ===== Plans =====
+export function loadPlans(): FishingPlan[] {
+  try {
+    const raw = localStorage.getItem(PLANS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function savePlans(plans: FishingPlan[]) {
+  localStorage.setItem(PLANS_KEY, JSON.stringify(plans));
+}
+
+export function addPlan(plan: FishingPlan): FishingPlan[] {
+  const plans = loadPlans();
+  plans.unshift(plan);
+  savePlans(plans);
+  return plans;
+}
+
+export function updatePlan(id: string, updates: Partial<FishingPlan>): FishingPlan[] {
+  const plans = loadPlans();
+  const idx = plans.findIndex(p => p.id === id);
+  if (idx !== -1) {
+    plans[idx] = { ...plans[idx], ...updates };
+    savePlans(plans);
+  }
+  return plans;
+}
+
+export function deletePlan(id: string): FishingPlan[] {
+  const plans = loadPlans().filter(p => p.id !== id);
+  savePlans(plans);
+  return plans;
 }
