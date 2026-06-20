@@ -14,10 +14,16 @@ export default function AddRecordModal({ onAdd, onClose, existingLocations, init
   const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   const timeStr = `${String(today.getHours()).padStart(2, '0')}:${String(today.getMinutes()).padStart(2, '0')}`;
 
+  const planLocation = initialFromPlan?.targetLocation || '';
+  const planLocationInExisting = planLocation && existingLocations.includes(planLocation);
+
+  const initLocation = planLocationInExisting ? planLocation : '';
+  const initCustomLocation = (planLocation && !planLocationInExisting) ? planLocation : '';
+
   const [date, setDate] = useState(initialFromPlan?.targetDate || todayStr);
   const [time, setTime] = useState(initialFromPlan?.targetTime || timeStr);
-  const [location, setLocation] = useState(initialFromPlan?.targetLocation || '');
-  const [customLocation, setCustomLocation] = useState('');
+  const [location, setLocation] = useState(initLocation);
+  const [customLocation, setCustomLocation] = useState(initCustomLocation);
   const [weather, setWeather] = useState('晴天');
   const [fishSpecies, setFishSpecies] = useState(initialFromPlan?.targetSpecies || '鲫鱼');
   const [customFish, setCustomFish] = useState('');
@@ -25,7 +31,7 @@ export default function AddRecordModal({ onAdd, onClose, existingLocations, init
   const [bait, setBait] = useState('蚯蚓');
   const [notes, setNotes] = useState(initialFromPlan?.notes || '');
 
-  const allLocations = [...new Set([...existingLocations, customLocation].filter(Boolean))];
+  const allLocations = [...new Set([...existingLocations, planLocation, customLocation].filter(Boolean))];
 
   const handleSubmit = () => {
     const finalLocation = customLocation || location || '未知钓点';
